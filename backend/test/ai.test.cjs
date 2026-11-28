@@ -1,5 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+process.env.DB_ENABLED = "false";
 const http = require("node:http");
 // Explicit fake values isolate tests from any real .env credentials.
 process.env.MOONSHOT_API_KEY = "test-only-key";
@@ -99,6 +100,29 @@ test("real HTTP chat adapter, knowledge citations, reports, model switching and 
       message: "你好",
       history: [],
     };
+    const stream = async () => {
+      const response = await fetch(`${base}/chat/stream`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      assert.equal(response.status, 200);
+      return (await response.text()).trim().split("\n").map(JSON.parse);
+    };
+    const events = await stream();
+    assert.deepEqual(events.filter((event) => event.type === "progress").map((event) => event.message), [
+      "正在检索运维手册",
+      "未匹配到手册条目，正在整理对话上下文",
+      "正在等待模型思考并生成回答",
+      "已收到模型回答，正在校验内容与引用",
+    ]);
+    assert.equal(events.at(-1).type, "result");
+    assert.equal(events.at(-1).result.answer, "本地测试回答");
+    mode = "rate-limit";
+    const failedEvents = await stream();
+    assert.equal(failedEvents.at(-1).type, "error");
+    assert.ok(!JSON.stringify(failedEvents).includes("secret upstream message"));
+    mode = "normal";
     const models = await (await fetch(`${base}/models`)).json();
     assert.equal(models.items[0].configured, true);
     assert.equal(models.items[1].configured, false);

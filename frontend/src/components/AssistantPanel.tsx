@@ -42,6 +42,8 @@ export function AssistantPanel({
   const [reload, setReload] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pendingKey, setPendingKey] = useState<string>();
+  const [steps, setSteps] = useState<string[]>([]);
+  const [elapsed, setElapsed] = useState(0);
   const pending = useRef<Pending | null>(null);
   const lastAnalysis = useRef(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -53,6 +55,12 @@ export function AssistantPanel({
   const selectedModel = selectedModels[key] ?? defaultModel;
   const model = models.find((item) => item.id === selectedModel);
   const busy = pendingKey !== undefined;
+  useEffect(() => {
+    if (!busy) return;
+    const started = Date.now();
+    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, [busy]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -107,6 +115,8 @@ export function AssistantPanel({
     const controller = new AbortController();
     pending.current = { key, controller };
     setPendingKey(key);
+    setSteps(["正在连接智维助手"]);
+    setElapsed(0);
     setErrors((previous) => ({ ...previous, [key]: "" }));
     // Keep only complete user/assistant pairs, and bound the request size.
     const history = messages
@@ -137,6 +147,9 @@ export function AssistantPanel({
           history: mode === "analysis" ? [] : history,
         },
         controller.signal,
+        (message) => {
+          if (!controller.signal.aborted) setSteps((previous) => [...previous, message]);
+        },
       );
       if (controller.signal.aborted) return;
       setConversations((previous) => ({
@@ -361,9 +374,18 @@ export function AssistantPanel({
           ))}
         </div>
         {pendingKey === key && (
-          <p className="request-status" role="status">
-            正在查询资料并等待模型回复，最多约 90 秒…
-          </p>
+          <div className="generation-progress">
+            <div className="generation-current" role="status">
+              <span className="progress-spinner" aria-hidden="true" />
+              <span>{steps.at(-1)}…</span>
+            </div>
+            <div className="generation-meta">已用时 {elapsed} 秒 · 可随时停止</div>
+            <details>
+              <summary>查看处理过程</summary>
+              <ol>{steps.map((step, index) => <li key={index}>{index < steps.length - 1 ? "✓ " : "◌ "}{step}</li>)}</ol>
+            </details>
+            {elapsed >= 30 && <p className="generation-meta">模型暂未返回完整回答，仍在等待响应。</p>}
+          </div>
         )}
         {busy && pendingKey !== key && (
           <p className="request-status">另一个会话正在生成，请等待或停止。</p>

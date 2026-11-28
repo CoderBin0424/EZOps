@@ -1019,3 +1019,13 @@ tbody tr.selected-row {
   border-top: 1px solid #2c4a5e;
   margin: 12px 0;
 }
+
+.generation-progress { margin: 16px 0; padding: 14px; border: 1px solid #2b4757; border-radius: 10px; background: #142b39; color: #b8ccd6; font-size: 13px; line-height: 1.7; }
+.generation-current { display: flex; align-items: center; gap: 9px; color: #d2e7ec; }
+.progress-spinner { flex: 0 0 13px; width: 13px; height: 13px; border: 2px solid #365563; border-top-color: #70d8cd; border-radius: 50%; animation: progress-spin 1s linear infinite; }
+.generation-meta { color: #8faab8; font-size: 12px; margin: 6px 0 0; }
+.generation-progress summary { cursor: pointer; margin-top: 8px; color: #8fc9c4; }
+.generation-progress ol { margin: 8px 0 0; padding-left: 20px; }
+.generation-progress li { margin: 4px 0; overflow-wrap: anywhere; }
+@keyframes progress-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .progress-spinner { animation: none; } }

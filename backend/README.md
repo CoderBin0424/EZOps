@@ -85,3 +85,11 @@ API_KEY 和 MODEL_NAME 同时非空才显示已配置；这只是配置完整性
 运行 `.\backend.cmd test`：构建并测试 HTTP 接口、知识检索、报告结构、引用拒绝、模型选择和错误/取消处理。AI 测试强制使用临时本地假供应商及假密钥，不消耗外部模型额度。
 
 当前面向本机开发，没有身份认证、持久化和公网部署配置。正式使用前需要增加用户权限、限流、服务部署与数据治理。
+
+## 本机数据库连接（2026-11-28）
+
+已通过 pg 驱动接入 PostgreSQL 连接池。backend/.env 配置 DB_HOST、DB_PORT、DB_NAME、DB_USER、DB_PASSWORD；DB_NAME 非空时启用连接，DB_ENABLED=false 可显式禁用。当前仅验证连接，未创建业务表，也未将模拟告警或会话改为数据库存储。
+
+根目录执行 `.\backend.cmd run db:check`，成功输出 `{"status":"ok","database":"connected"}`。后端启动后也可访问 GET /api/health/database；未配置或连接失败返回 503，连接错误不包含原始凭据。原 /api/health 仍用于应用存活检查。
+
+连接池限 5 个连接，连接等待超时 5 秒，服务关闭时释放连接。本配置用于本机开发；远程生产环境的 TLS、备份和权限需要另行配置。ORM 与业务表迁移尚未引入。

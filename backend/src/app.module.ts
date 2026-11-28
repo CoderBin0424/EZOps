@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { validateEnvironment } from "./config/environment";
 import { AlarmsModule } from "./alarms/alarms.module";
 import { AiModule } from "./ai/ai.module";
+import { DatabaseModule } from "./database/database.module";
 
 @Controller("health")
 class HealthController {
@@ -22,6 +23,7 @@ class HealthController {
     }),
     AlarmsModule,
     AiModule,
+    DatabaseModule,
   ],
   controllers: [HealthController],
 })

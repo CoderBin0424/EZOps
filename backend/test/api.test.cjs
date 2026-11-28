@@ -1,5 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+process.env.DB_ENABLED = "false";
 const { createApp } = require("../dist/app");
 const { validateEnvironment } = require("../dist/config/environment");
 
