@@ -7,14 +7,14 @@
 ```text
 EZOps/
 ├── frontend/     # React + TypeScript + Vite 前端
-├── backend/      # 后端占位，后续使用 Node.js + TypeScript + NestJS
+├── backend/      # Node.js + TypeScript + NestJS 最小后端
 ├── .gitignore    # 整个项目的 Git 忽略规则
 ├── .nvmrc        # Node.js 版本：24.17.0
 ├── frontend.cmd  # 使用项目指定的 Node.js 运行前端
 └── README.md
 ```
 
-前后端放在同一项目目录，分别管理依赖、启动和构建。目前只有前端可运行，后端尚未初始化。
+前后端放在同一项目目录，分别管理依赖、启动和构建。前后端均可独立启动；前端已通过 /api 代理调用后端告警与聊天接口。
 
 ## 启动前端
 
@@ -40,4 +40,12 @@ cd C:\Data\EZOps
 
 打开终端显示的地址，通常为 http://localhost:5173。
 
-代码检查、构建等命令见 [前端说明](frontend/README.md)。后端规划见 [后端说明](backend/README.md)。
+代码检查、构建等命令见 [前端说明](frontend/README.md)。后端接口与配置见 [后端说明](backend/README.md)。
+
+## 启动后端
+
+在根目录的另一个终端执行 `.\backend.cmd`。无需数据库或密钥，默认健康检查地址为 http://127.0.0.1:3000/api/health 。后端提供模拟告警列表与详情，真实模型调用与模拟手册检索已接入；在 backend/.env 填写供应商密钥和确切模型 ID 后重启后端即可验证。
+
+## 项目进度
+
+当前完成情况、已知问题和下一步见 [项目进度](docs/project-progress.md)。

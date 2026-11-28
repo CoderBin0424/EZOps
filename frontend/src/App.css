@@ -257,20 +257,22 @@
 }
 table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   text-align: left;
   white-space: nowrap;
 }
 th {
   position: sticky;
-  top: 0;
+  top: -1px;
   z-index: 1;
   font-weight: 400;
   font-size: 13px;
   color: #809aad;
   background: #152c40;
-  padding: 12px 16px;
-  border-block: 1px solid #7295b015;
+  padding: 13px 16px 12px;
+  border: 0;
+  box-shadow: inset 0 -1px 0 #2c4a60;
 }
 th:first-child,
 td:first-child {
@@ -666,10 +668,54 @@ tbody tr.selected-row {
   justify-content: space-between;
   align-items: center;
   margin-top: 7px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-.composer-bottom span {
+.composer-hint {
   font-size: 10px;
   color: #658395;
+}
+.composer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.model-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.model-picker select {
+  appearance: none;
+  cursor: pointer;
+  min-height: 30px;
+  padding: 4px 24px 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: #102638;
+  color: #b9cedb;
+  font: inherit;
+  font-size: 12px;
+}
+.model-picker select:hover {
+  background: #1b3547;
+  border-color: #7195a93b;
+}
+.model-chevron {
+  position: absolute;
+  right: 9px;
+  width: 6px;
+  height: 6px;
+  border-right: 1px solid #8fb8bd;
+  border-bottom: 1px solid #8fb8bd;
+  transform: translateY(-2px) rotate(45deg);
+  pointer-events: none;
+}
+.message-model {
+  color: #82b5b1;
+  font-size: 11px;
+  margin-bottom: 5px;
 }
 .send-button {
   border: 0;
@@ -809,4 +855,167 @@ tbody tr.selected-row {
     scroll-behavior: auto !important;
     transition: none !important;
   }
+}
+.assistant-tools,
+.context-actions {
+  display: flex;
+  gap: 12px;
+  padding: 8px 20px;
+}
+.context-actions {
+  padding: 10px 0 0;
+}
+.assistant-tools button,
+.context-actions button {
+  background: transparent;
+  border: 0;
+  color: #83cabc;
+  font-size: 12px;
+  padding: 4px 0;
+}
+.assistant-tools button:disabled,
+.context-actions button:disabled {
+  opacity: 0.45;
+}
+.request-status,
+.request-error {
+  font-size: 13px;
+  line-height: 1.8;
+  padding: 12px;
+  border: 1px solid #65899c40;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  color: #a6c7d3;
+}
+.request-error {
+  color: #ffc1b6;
+  border-color: #dd7c6644;
+}
+.source-list {
+  margin-top: 14px;
+  font-size: 12px;
+  color: #8dc9c0;
+  white-space: normal;
+}
+.source-list details {
+  margin-top: 8px;
+}
+.source-list summary {
+  cursor: pointer;
+}
+.source-list details > div {
+  white-space: pre-wrap;
+  margin-top: 8px;
+  color: #a7bbc9;
+  max-height: 240px;
+  overflow: auto;
+}
+.report h4 {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  color: #b5c8d2;
+}
+.report ul {
+  padding-left: 18px;
+}
+.stop-button {
+  border: 1px solid #d0a27c66;
+  border-radius: 5px;
+  background: #50352b;
+  color: #f4ccb2;
+  font-size: 12px;
+  min-height: 30px;
+}
+.message-model {
+  overflow-wrap: anywhere;
+}
+.markdown {
+  white-space: normal;
+}
+.markdown > :first-child {
+  margin-top: 0;
+}
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+.markdown p,
+.markdown ul,
+.markdown ol,
+.markdown blockquote,
+.markdown pre,
+.markdown-table {
+  margin: 8px 0;
+}
+.markdown ul,
+.markdown ol {
+  padding-left: 20px;
+}
+.markdown li {
+  margin: 4px 0;
+}
+.markdown li > ul,
+.markdown li > ol {
+  margin: 4px 0;
+}
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #d4e4ed;
+  margin: 12px 0 6px;
+}
+.markdown strong {
+  color: #d4e4ed;
+  font-weight: 600;
+}
+.markdown a {
+  color: #6fd3c0;
+}
+.markdown code {
+  background: #0d2231;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 12px;
+}
+.markdown pre {
+  background: #0d2231;
+  border: 1px solid #2c4a5e66;
+  border-radius: 6px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+.markdown pre code {
+  background: none;
+  padding: 0;
+}
+.markdown-table {
+  overflow-x: auto;
+}
+.markdown table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.markdown th,
+.markdown td {
+  border: 1px solid #2c4a5e;
+  padding: 5px 9px;
+  text-align: left;
+}
+.markdown th {
+  background: #1a3a4d;
+  color: #d4e4ed;
+  font-weight: 550;
+}
+.markdown blockquote {
+  border-left: 2px solid #3d6478;
+  padding-left: 10px;
+  color: #8fa9ba;
+}
+.markdown hr {
+  border: none;
+  border-top: 1px solid #2c4a5e;
+  margin: 12px 0;
 }

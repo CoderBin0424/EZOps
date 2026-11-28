@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { alarms } from "./data/alarms";
+import { getAlarms } from "./lib/api";
 import type { Alarm, Severity } from "./data/alarms";
 import { AssistantPanel } from "./components/AssistantPanel";
 import { CampusScene } from "./components/CampusScene";
@@ -14,6 +14,27 @@ function App() {
   const [query, setQuery] = useState("");
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [selectedAlarm, setSelectedAlarm] = useState<Alarm>();
+  const [alarms, setAlarms] = useState<Alarm[]>([]);
+  const [loadError, setLoadError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [reload, setReload] = useState(0);
+  const [snapshotDate, setSnapshotDate] = useState("");
+  const [analysisRequest, setAnalysisRequest] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    getAlarms(controller.signal)
+      .then((data) => {
+        setAlarms(data.items);
+        setSnapshotDate(data.snapshotDate);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setLoadError(error.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [reload]);
   const lastTrigger = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
@@ -159,6 +180,7 @@ function App() {
                         onClick={(event) => {
                           lastTrigger.current = event.currentTarget;
                           setSelectedAlarm(alarm);
+                          setAnalysisRequest((value) => value + 1);
                           setAssistantOpen(true);
                         }}
                         aria-label={`分析${alarm.device}的${alarm.title}告警`}
@@ -171,7 +193,20 @@ function App() {
                 ))}
               </tbody>
             </table>
-            {visibleAlarms.length === 0 && (
+            {loading && (
+              <div className="empty-state" role="status">
+                正在从后端读取告警…
+              </div>
+            )}
+            {loadError && (
+              <div className="empty-state" role="alert">
+                {loadError}
+                <button onClick={() => { setLoading(true); setLoadError(''); setReload((value) => value + 1); }}>
+                  重新加载
+                </button>
+              </div>
+            )}
+            {!loading && !loadError && visibleAlarms.length === 0 && (
               <div className="empty-state">
                 没有找到匹配的告警
                 <button
@@ -189,7 +224,7 @@ function App() {
             <span>
               显示 {visibleAlarms.length} 条，共 {alarms.length} 条告警
             </span>
-            <span>示例日期 2026.11.28</span>
+            <span>模拟快照 {snapshotDate || "—"}</span>
           </footer>
         </section>
       </div>
@@ -198,6 +233,8 @@ function App() {
           alarm={selectedAlarm}
           open={assistantOpen}
           onClose={closeAssistant}
+          analysisRequest={analysisRequest}
+          onClearAlarm={() => setSelectedAlarm(undefined)}
         />
       </div>
       <footer className="scene-footer">
