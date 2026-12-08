@@ -1,6 +1,6 @@
 import { Controller, Get, Injectable, Logger, Module, OnModuleDestroy, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { Pool } from "pg";
+import { Pool, PoolClient } from "pg";
 
 @Injectable()
 export class DatabaseService implements OnModuleDestroy {
@@ -29,6 +29,12 @@ export class DatabaseService implements OnModuleDestroy {
     } catch {
       throw new ServiceUnavailableException("数据库连接失败，请检查服务状态、DB_* 配置及账号权限。");
     }
+  }
+  async withClient<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
+    if (!this.pool) throw new ServiceUnavailableException("数据库尚未启用。");
+    const client = await this.pool.connect();
+    try { return await work(client); }
+    finally { client.release(); }
   }
   async onModuleDestroy() { await this.pool?.end(); }
 }

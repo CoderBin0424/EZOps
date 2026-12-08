@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "db:seed": "npm run build && node scripts/seed.cjs",
+    "db:verify-seed": "npm run build && node scripts/seed.cjs --verify",
+    "db:migrate": "npm run build && node scripts/migrate.cjs",
+    "db:verify-schema": "npm run build && node scripts/verify-schema.cjs",
     "db:check": "npm run build && node scripts/check-database.cjs",
     "dev": "nest start --watch",
     "build": "nest build",
