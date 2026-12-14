@@ -135,6 +135,8 @@ test("real HTTP chat adapter, knowledge citations, reports, model switching and 
     const knowledge = await response.json();
     assert.equal(knowledge.sources[0].id, "METER-COMM-001");
     assert.equal(knowledge.sources[0].version, "0.2");
+    assert.equal((await post({ ...payload, mode: "analysis", alarmId: "AL-003" })).status, 503);
+    require("./alarm-fixture.cjs").installAlarmFixture(app);
     response = await post({
       ...payload,
       mode: "analysis",
@@ -143,7 +145,7 @@ test("real HTTP chat adapter, knowledge citations, reports, model switching and 
     });
     const report = await response.json();
     assert.equal(report.report.causes[0].evidence, "同网关多表同时停止更新");
-    assert.ok(calls.at(-1).messages[0].content.includes("网关心跳同期中断"));
+    assert.ok(calls.at(-1).messages[0].content.includes("测试库独有观测"));
     response = await post({
       ...payload,
       message: "为什么？",

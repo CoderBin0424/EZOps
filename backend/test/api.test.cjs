@@ -18,6 +18,9 @@ test("HTTP endpoints, filtering, errors and CORS", async () => {
     const health = await fetch(`${base}/health`);
     assert.equal(health.status, 200);
     assert.equal((await health.json()).status, "ok");
+    assert.equal((await fetch(`${base}/alarms`)).status, 503);
+    assert.equal((await fetch(`${base}/alarms/AL-001`)).status, 503);
+    require("./alarm-fixture.cjs").installAlarmFixture(app);
     const response = await fetch(`${base}/alarms`, {
       headers: { Origin: "http://localhost:5173" },
     });

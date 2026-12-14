@@ -44,7 +44,7 @@ cd C:\Data\EZOps
 
 ## 启动后端
 
-在根目录的另一个终端执行 `.\backend.cmd`。无需数据库或密钥，默认健康检查地址为 http://127.0.0.1:3000/api/health 。后端提供模拟告警列表与详情，真实模型调用与模拟手册检索已接入；在 backend/.env 填写供应商密钥和确切模型 ID 后重启后端即可验证。
+在根目录的另一个终端执行 `.\backend.cmd`。应用可独立启动；告警功能需配置 PostgreSQL，首次使用执行 `.\backend.cmd run db:migrate` 和 `.\backend.cmd run db:seed`。默认健康检查地址为 http://127.0.0.1:3000/api/health 。后端从数据库读取模拟告警列表与详情，真实模型调用与模拟手册检索已接入；在 backend/.env 填写供应商密钥和确切模型 ID 后重启后端即可验证。
 
 ## 项目进度
 

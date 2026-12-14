@@ -17,12 +17,12 @@ import { KnowledgeService } from "./knowledge.service";
 import { ModelService, ModelId, ChatMessage } from "./model.service";
 
 const alarmKnowledge: Record<string, string[]> = {
-  "AL-001": ["PUMP-PRESS-001"],
-  "AL-002": ["PUMP-TEMP-001"],
-  "AL-003": ["METER-COMM-001"],
-  "AL-004": ["HVAC-RETURN-001"],
-  "AL-005": ["PUMP-CURRENT-001"],
-  "AL-006": ["METER-COMM-001"],
+  pressure_low: ["PUMP-PRESS-001"],
+  motor_temperature_high: ["PUMP-TEMP-001"],
+  communication_offline: ["METER-COMM-001"],
+  return_temperature_high: ["HVAC-RETURN-001"],
+  current_fluctuation: ["PUMP-CURRENT-001"],
+  sampling_delay: ["METER-COMM-001"],
 };
 export function parseChatRequest(body: unknown) {
   const value = body as Record<string, unknown> | null;
@@ -76,7 +76,7 @@ export class AiService {
   async chat(body: unknown, signal: AbortSignal, progress: (message: string) => void = () => {}) {
     const input = parseChatRequest(body);
     if (input.alarmId) progress("正在读取关联告警");
-    const alarm = input.alarmId ? this.alarms.get(input.alarmId) : undefined;
+    const alarm = input.alarmId ? await this.alarms.get(input.alarmId) : undefined;
     // Only attach observed mock facts, never the old canned causes/checks as evidence.
     const facts = alarm
       ? {
@@ -87,14 +87,10 @@ export class AiService {
           reading: alarm.reading,
           time: alarm.time,
           snapshotDate: alarm.snapshotDate,
-          observations:
-            alarm.id === "AL-003"
-              ? [
-                  "同网关两块其他电表也连续五分钟未更新（模拟）",
-                  "网关心跳同期中断（模拟）",
-                  "现场供电与设备本地运行状态未知",
-                ]
-              : ["暂无历史曲线、现场表计或设备厂家资料"],
+          severity: alarm.severity,
+          alarmType: alarm.alarmType,
+          observations: alarm.observations,
+          dataSource: alarm.dataSource,
         }
       : undefined;
     const previousQuestion =
@@ -108,7 +104,7 @@ export class AiService {
     progress("正在检索运维手册");
     const entries = this.knowledge.search(
       query,
-      alarm ? alarmKnowledge[alarm.id] : [],
+      alarm ? alarmKnowledge[alarm.alarmType] ?? [] : [],
     );
     progress(entries.length ? `已找到 ${entries.length} 条相关手册，正在整理上下文` : "未匹配到手册条目，正在整理对话上下文");
     const system = `你是能源智维助手，支持告警分析、运维知识问答、日常聊天。使用中文。
@@ -119,7 +115,7 @@ export class AiService {
 仅输出 JSON：{"answer":"正常文字回答，分析时写简要摘要","citations":["实际使用的条目ID"],"report":null}。
 分析模式 report 必须为 {"summary":"摘要","causes":[{"cause":"可能原因","evidence":"当前依据或缺失依据","checks":["核查项"],"actions":["条件性的处理建议"]}],"missingData":["缺失信息"],"safety":"注意事项"}。
 citations 只能使用本次提供的条目 ID，未引用则空数组。日常聊天 report 为 null。知识回答在 answer 中标注引用 ID。
-本次模式：${input.mode}。模拟设备事实：${JSON.stringify(facts ?? null)}。
+本次模式：${input.mode}。设备事实：${JSON.stringify(facts ?? null)}。
 检索资料：${JSON.stringify(entries)}。`;
     progress("正在等待模型思考并生成回答");
     const result = await this.models.complete(
